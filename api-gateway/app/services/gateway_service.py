@@ -3,6 +3,62 @@ from app.core.config import settings
 
 
 class GatewayService:
+    
+    # ==============================
+    # Auth Service
+    # ==============================
+    
+    @staticmethod
+    def register_user(data: dict):
+        
+        response = BaseHttpClient.post(
+            url=f"{settings.AUTH_SERVICE_URL}/auth/register",
+            data=data
+        )
+        
+        return response.json()
+    
+    
+    @staticmethod
+    def login_user(data: dict):
+
+        response = BaseHttpClient.post(
+            url=f"{settings.AUTH_SERVICE_URL}/auth/login",
+            data=data
+        )
+
+        return response.json()
+
+    @staticmethod
+    def get_current_user(headers: dict):
+
+        response = BaseHttpClient.get(
+            url=f"{settings.AUTH_SERVICE_URL}/auth/me",
+            headers=headers
+        )
+
+        return response.json()
+
+    @staticmethod
+    def refresh_access_token(data: dict):
+
+        response = BaseHttpClient.post(
+            url=f"{settings.AUTH_SERVICE_URL}/auth/refresh",
+            data=data
+        )
+
+        return response.json()
+
+    @staticmethod
+    def validate_token(data: dict):
+
+        response = BaseHttpClient.post(
+            url=f"{settings.AUTH_SERVICE_URL}/auth/validate-token",
+            data=data
+        )
+
+        return response.json()
+    
 
     # ==============================
     # User Service
