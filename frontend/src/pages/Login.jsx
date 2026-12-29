@@ -1,11 +1,14 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { loginUser, getCurrentUser } from "../services/authService";
+// import { loginUser, getCurrentUser } from "../services/authService";
+import { useAuth } from "../context/AuthContext";
 
 function Login() {
 
     const navigate = useNavigate();
+
+    const { login } = useAuth();
 
     const [formData, setFormData] = useState({
         email: "",
@@ -33,28 +36,33 @@ function Login() {
         try {
 
             // Step 1: Login API
-            const tokenResponse = await loginUser(formData);
+            // const tokenResponse = await loginUser(formData);
 
-            const accessToken = tokenResponse.access_token;
-            const refreshToken = tokenResponse.refresh_token;
+            // const accessToken = tokenResponse.access_token;
+            // const refreshToken = tokenResponse.refresh_token;
 
-            // Step 2: Get current user details
-            const user = await getCurrentUser(accessToken);
+            // // Step 2: Get current user details
+            // const user = await getCurrentUser(accessToken);
 
-            // Step 3: Store authentication information
-            localStorage.setItem("access_token", accessToken);
-            localStorage.setItem("refresh_token", refreshToken);
-            localStorage.setItem("user", JSON.stringify(user));
+            // // Step 3: Store authentication information
+            // localStorage.setItem("access_token", accessToken);
+            // localStorage.setItem("refresh_token", refreshToken);
+            // localStorage.setItem("user", JSON.stringify(user));
 
-            // Step 4: Navigate to homepage
+            await login(formData);
+
+            // Navigate after successful authentication
             navigate("/");
 
         } catch (err) {
 
             console.error("Login failed:", err);
 
+            const responseData = err.response?.data;
+
             setError(
-                err.response?.data?.detail ||
+                responseData?.message ||
+                responseData?.detail ||
                 "Login failed. Please check your credentials."
             );
 
@@ -64,6 +72,7 @@ function Login() {
     };
 
     return (
+
         <div className="container py-5">
 
             <div className="row justify-content-center">
@@ -131,7 +140,10 @@ function Login() {
                                     className="btn btn-primary w-100"
                                     disabled={loading}
                                 >
-                                    {loading ? "Logging in..." : "Login"}
+                                    {loading
+                                        ? "Logging in..."
+                                        : "Login"
+                                    }
                                 </button>
 
                             </form>
@@ -155,6 +167,7 @@ function Login() {
             </div>
 
         </div>
+
     );
 }
 
