@@ -1,3 +1,4 @@
+
 import {
     createContext,
     useContext,
@@ -10,7 +11,6 @@ import {
     getCurrentUser,
     refreshAccessToken
 } from "../services/authService";
-
 
 const AuthContext = createContext(null);
 
@@ -27,10 +27,8 @@ export function AuthProvider({ children }) {
         const accessToken = tokenResponse.access_token;
         const refreshToken = tokenResponse.refresh_token;
 
-        // Retrieve logged-in user credentials
         const currentUser = await getCurrentUser(accessToken);
 
-        // Store authentication information
         localStorage.setItem("access_token", accessToken);
         localStorage.setItem("refresh_token", refreshToken);
 
@@ -39,7 +37,6 @@ export function AuthProvider({ children }) {
         return currentUser;
     };
 
-    
     // Logout
     const logout = () => {
 
@@ -48,7 +45,6 @@ export function AuthProvider({ children }) {
 
         setUser(null);
     };
-
 
     // Restore authentication after browser refresh
     useEffect(() => {
@@ -69,11 +65,11 @@ export function AuthProvider({ children }) {
 
                 try {
 
-                    currentUser = getCurrentUser(accessToken);
+                    currentUser = await getCurrentUser(accessToken);
 
                 } catch (error) {
 
-                    // Refresh only when the access token is unauthorized
+                    // Refresh only when access token is unauthorized
                     if (error.response?.status !== 401) {
                         throw error;
                     }
@@ -84,7 +80,10 @@ export function AuthProvider({ children }) {
 
                     accessToken = tokenResponse.access_token;
 
-                    localStorage.setItem("access_token", accessToken);
+                    localStorage.setItem(
+                        "access_token",
+                        accessToken
+                    );
 
                     currentUser = await getCurrentUser(accessToken);
                 }
@@ -92,8 +91,11 @@ export function AuthProvider({ children }) {
                 setUser(currentUser);
 
             } catch (error) {
-                
-                console.error("Session restoration failed:", error);
+
+                console.error(
+                    "Session restoration failed:",
+                    error
+                );
 
                 logout();
 
@@ -121,9 +123,7 @@ export function AuthProvider({ children }) {
             {children}
         </AuthContext.Provider>
     );
-
 }
-
 
 // Custom Hook
 export function useAuth() {

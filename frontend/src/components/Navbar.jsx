@@ -1,10 +1,23 @@
 
 import { Link, useNavigate } from "react-router-dom";
-import { FaShoppingCart, FaUser, FaSearch, FaSignOutAlt } from "react-icons/fa";
+
+import {
+    FaShoppingCart,
+    FaUser,
+    FaSearch,
+    FaSignOutAlt
+} from "react-icons/fa";
+
 import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
-    const { user, loading, isAuthenticated, logout } = useAuth();
+    const {
+        user,
+        loading,
+        isAuthenticated,
+        logout
+    } = useAuth();
+
     const navigate = useNavigate();
 
     const handleLogout = () => {
@@ -12,65 +25,111 @@ function Navbar() {
         navigate("/login");
     };
 
+    const email = user?.email || user?.user?.email;
+
     return (
         <nav className="navbar navbar-expand-lg shopsphere-navbar">
             <div className="container">
-                <Link className="navbar-brand shopsphere-logo" to="/">
+
+                {/* Brand */}
+                <Link
+                    className="navbar-brand shopsphere-logo"
+                    to="/"
+                >
                     ShopSphere
                 </Link>
 
+                {/* Mobile Toggle */}
                 <button
                     className="navbar-toggler"
                     type="button"
                     data-bs-toggle="collapse"
                     data-bs-target="#navbarContent"
+                    aria-controls="navbarContent"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation"
                 >
                     <span className="navbar-toggler-icon"></span>
                 </button>
 
-                <div className="collapse navbar-collapse" id="navbarContent">
+                <div
+                    className="collapse navbar-collapse"
+                    id="navbarContent"
+                >
+
+                    {/* Search */}
                     <div className="search-box mx-auto">
-                        <input type="text" placeholder="Search products..." />
+                        <input
+                            type="text"
+                            placeholder="Search products..."
+                        />
+
                         <button type="button">
                             <FaSearch />
                         </button>
                     </div>
 
-                    <div className="navbar-actions">
-                        {!loading && (
+                    {/* Navbar Actions */}
+                    <div className="navbar-actions d-flex align-items-center gap-3">
+
+                        {/* Authentication */}
+                        {loading ? (
+
+                            <span className="navbar-account-placeholder">
+                                <FaUser /> Loading...
+                            </span>
+
+                        ) : isAuthenticated ? (
+
                             <>
-                                {isAuthenticated ? (
-                                    <>
-                                        <span className="me-3 text-white">
-                                            <FaUser /> {user?.email}
-                                        </span>
+                                {/* User Email */}
+                                <span
+                                    className="navbar-user-email"
+                                    title={email || "Logged-in account"}
+                                >
+                                    <FaUser />
+                                    <span>
+                                        {email || "My Account"}
+                                    </span>
+                                </span>
 
-                                        <button
-                                            type="button"
-                                            className="btn btn-link text-white text-decoration-none"
-                                            onClick={handleLogout}
-                                        >
-                                            <FaSignOutAlt /> Logout
-                                        </button>
-                                    </>
-                                ) : (
-                                    <>
-                                        <Link to="/login">
-                                            <FaUser /> Login
-                                        </Link>
+                                {/* Logout */}
+                                <button
+                                    type="button"
+                                    className="navbar-logout-btn"
+                                    onClick={handleLogout}
+                                >
+                                    <FaSignOutAlt />
+                                    <span>Logout</span>
+                                </button>
+                            </>
 
-                                        <Link to="/register">
-                                            Register
-                                        </Link>
-                                    </>
-                                )}
+                        ) : (
 
-                                <Link to="/cart">
-                                    <FaShoppingCart /> Cart
+                            <>
+                                <Link to="/login">
+                                    <FaUser />
+                                    <span>Login</span>
+                                </Link>
+
+                                <Link to="/register">
+                                    Register
                                 </Link>
                             </>
+
                         )}
+
+                        {/* Cart */}
+                        <Link
+                            to="/cart"
+                            className="navbar-cart-link"
+                        >
+                            <FaShoppingCart />
+                            <span>Cart</span>
+                        </Link>
+
                     </div>
+
                 </div>
             </div>
         </nav>
