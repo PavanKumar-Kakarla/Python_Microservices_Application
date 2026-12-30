@@ -8,15 +8,53 @@ class GatewayService:
     # Auth Service
     # ==============================
     
+    # @staticmethod
+    # def register_user(data: dict):
+        
+    #     response = BaseHttpClient.post(
+    #         url=f"{settings.AUTH_SERVICE_URL}/auth/register",
+    #         data=data
+    #     )
+        
+    #     return response.json()
+    
     @staticmethod
     def register_user(data: dict):
         
-        response = BaseHttpClient.post(
+        # Prepare authentication data
+        auth_data = {
+            "email": data["email"],
+            "password": data["password"]
+        }
+        
+        # Prepare user profile data
+        profile_data = {
+            "email": data["email"],
+            "first_name": data["first_name"],
+            "last_name": data["last_name"],
+            "phone": data.get("phone") or None
+        }
+        
+        # Create Authentication account
+        auth_response = BaseHttpClient.post(
             url=f"{settings.AUTH_SERVICE_URL}/auth/register",
-            data=data
+            data=auth_data
         )
         
-        return response.json()
+        auth_result = auth_response.json()
+        
+        # Create user profile
+        profile_result = GatewayService.create_user(
+            data=profile_data,
+            headers={}
+        )
+        
+        # Return Registration result
+        return {
+            "message": "User registered successfully.",
+            "user": auth_result,
+            "profile": profile_result
+        }
     
     
     @staticmethod

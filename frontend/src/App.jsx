@@ -7,6 +7,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Cart from "./pages/Cart";
 
 import "./App.css";
 
@@ -25,12 +26,7 @@ function App() {
                 <Route element={<ProtectedRoute />}>
                     <Route
                         path="/cart"
-                        element={
-                            <div className="container mt-5">
-                                <h2>Shopping Cart</h2>
-                                <p>Welcome to your shopping cart.</p>
-                            </div>
-                        }
+                        element={<Cart />}
                     />
 
                     <Route
